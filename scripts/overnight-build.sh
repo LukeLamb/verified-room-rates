@@ -34,7 +34,7 @@ say "Starting build with a ${cap} GiB memory cap: $BUILD_CMD"
 
 systemctl --user reset-failed "$UNIT.service" 2>/dev/null
 start=$(date +%s)
-systemd-run --user --unit="$UNIT" --wait --quiet \
+systemd-run --user --unit="$UNIT" --wait --pipe --quiet \
   -p MemoryMax="${cap}G" -p MemorySwapMax=6G -p CPUWeight=20 -p Nice=10 \
   -p OOMScoreAdjust=600 -p RemainAfterExit=no \
   --working-directory="$RATTLE/rattle" \
