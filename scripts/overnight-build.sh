@@ -21,6 +21,10 @@ HEADROOM_GIB=3                     # always left for everything else
 UNIT=${UNIT:-rattle-bootstrap}
 LOG=${LOG:-$HOME/projects/rattle-bootstrap-$(date +%F).log}
 
+# Optional machine-specific settings (not committed), e.g. EXTRA_PATH for cargo.
+[ -f "$(dirname "$0")/local.env" ] && source "$(dirname "$0")/local.env"
+BUILD_PATH="${EXTRA_PATH:+$EXTRA_PATH:}$HOME/.cargo/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+
 say() { echo "[$(date '+%F %T')] $*" | tee -a "$LOG"; }
 
 avail=$(awk '/MemAvailable/ {print int($2/1048576)}' /proc/meminfo)
@@ -37,8 +41,9 @@ start=$(date +%s)
 systemd-run --user --unit="$UNIT" --wait --pipe --quiet \
   -p MemoryMax="${cap}G" -p MemorySwapMax=6G -p CPUWeight=20 -p Nice=10 \
   -p OOMScoreAdjust=600 -p RemainAfterExit=no \
+  --setenv=PATH="$BUILD_PATH" --setenv=HOME="$HOME" \
   --working-directory="$RATTLE/rattle" \
-  /bin/bash -lc "$BUILD_CMD" >>"$LOG" 2>&1
+  /bin/bash -c "$BUILD_CMD" >>"$LOG" 2>&1
 code=$?
 mins=$(( ($(date +%s) - start) / 60 ))
 say "Build exit code: $code after ${mins} minutes"
