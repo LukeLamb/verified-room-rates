@@ -1,0 +1,11 @@
+-- Smoke test: false statements. The checker must refuse both.
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌
+from std.Path use ◌≡◌
+
+-- Wrong by one cent.
+wrong_total : 12000 * 3 ≡ 36001
+wrong_total = omega
+
+-- A hidden one-cent discount on every extra night.
+sneaky_discount : (n : ℕ) → 12000 * (n + 1) ≡ 12000 * n + 11999
+sneaky_discount n = omega

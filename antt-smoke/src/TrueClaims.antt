@@ -1,0 +1,15 @@
+-- Smoke test: true statements about room pricing. All amounts are euro cents.
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌≤◌
+from std.Path use ◌≡◌
+
+-- Three nights at 120.00 euro cost 360.00 euro.
+three_nights : 12000 * 3 ≡ 36000
+three_nights = omega
+
+-- One more night always costs exactly one nightly rate more.
+one_more_night : (n : ℕ) → 12000 * (n + 1) ≡ 12000 * n + 12000
+one_more_night n = omega
+
+-- A longer stay never costs less than a shorter one.
+longer_never_cheaper : (n m : ℕ) → n ≤ m → 12000 * n ≤ 12000 * m
+longer_never_cheaper n m h = omega

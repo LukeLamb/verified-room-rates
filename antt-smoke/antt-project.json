@@ -1,0 +1,5 @@
+{
+  "name": "roomrates",
+  "mounts": {"std": "../../rattle/antt/lib"},
+  "native-extensions": ["nat"]
+}

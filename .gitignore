@@ -1,0 +1,5 @@
+# AnTT and Rattle caches and build output
+.antt-cache/
+target/
+build/
+bazel-*
