@@ -228,7 +228,9 @@ for two nights, or two for three, pay 25.50; nobody taxable or no nights
 costs nothing.
 
 Not decided here: **who is taxable.** The caller passes the number of taxable
-persons. Whether children count is the hotel's decision and is not modelled.
+persons. For now that is every person on the booking, because a booking does
+not carry ages. Exemptions for children are the hotel's decision at check-out
+and are not modelled.
 
 ### Parking
 
