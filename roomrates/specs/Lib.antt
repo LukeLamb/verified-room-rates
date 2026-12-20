@@ -1,0 +1,39 @@
+-- The vocabulary of the room-rate contract.
+-- All amounts are whole euro cents. The prices are made-up examples.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], cond, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, refl, true, ℕ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌++◌,
+    ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌>◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≥◌, ◌⊎◌
+
+-- The longest stay the hotel sells.
+abbrev pub max_nights : ℕ
+max_nights = 7
+
+-- Example nightly rates, one per room type.
+abbrev pub charming_double : ℕ
+charming_double = 10000
+
+abbrev pub family_room : ℕ
+family_room = 15000
+
+abbrev pub cosy_double : ℕ
+cosy_double = 9000
+
+abbrev pub budget_xs : ℕ
+budget_xs = 8000
+
+abbrev pub comfortable_family : ℕ
+comfortable_family = 14000
+
+-- The nightly rate of each room, by room number. A number that is not a room has none.
+abbrev pub rate_of : ℕ → Option ℕ
+rate_of room =
+  cond (eqb room 1) (Some charming_double) (
+  cond (eqb room 2) (Some family_room) (
+  cond (eqb room 3) (Some charming_double) (
+  cond (eqb room 4) (Some family_room) (
+  cond (eqb room 5) (Some cosy_double) (
+  cond (eqb room 6) (Some cosy_double) (
+  cond (eqb room 7) (Some budget_xs) (
+  cond (eqb room 8) (Some comfortable_family) None)))))))

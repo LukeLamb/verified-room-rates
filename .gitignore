@@ -4,3 +4,4 @@ target/
 build/
 bazel-*
 scripts/local.env
+/MODULE.bazel.lock

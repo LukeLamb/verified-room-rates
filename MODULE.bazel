@@ -1,0 +1,9 @@
+"""Verified room rates: a small hotel pricing calculator in Rattle."""
+
+module(name = "verified_room_rates")
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../rattle/rattle",  # assumes anthropics/rattle is cloned next to this repository
+)
