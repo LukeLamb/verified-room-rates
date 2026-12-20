@@ -4,11 +4,21 @@ A small hotel room-rate calculator, written in Anthropic's research language
 [Rattle](https://github.com/anthropics/rattle), with a machine-checked proof
 that the price is always right.
 
-**Status (20 December 2026):** steps 1 to 3 of 6 are done. The proof checker
-(AnTT) accepts true pricing statements and refuses false ones, and the full
-Rattle compiler built overnight in 2 hours 50 minutes with a 16.1 GiB memory
-peak, well under the quoted 4 to 6 hours and 32 GiB. Writing the formal
-contract is next. See [BUILD-LOG.md](BUILD-LOG.md).
+**Status (20 December 2026): all six steps are done, and the outcome is full
+success.** The calculator compiles, every rule of the [contract](CONTRACT.md)
+is proven, and 11 of 11 deliberately planted pricing bugs were refused by the
+compiler. See [BUILD-LOG.md](BUILD-LOG.md) for the details and
+[Honest limits](#honest-limits) for what this does and does not show.
+
+```
+$ bazel run //demo
+Room 1, 2 night(s): 200.00 euro
+Room 8, 3 night(s): 420.00 euro
+Room 4, 7 night(s): 1050.00 euro
+Room 7, 0 night(s): refused, stays are 1 to 7 nights
+Room 5, 8 night(s): refused, stays are 1 to 7 nights
+Room 9, 2 night(s): refused, no such room
+```
 
 ## What this is
 
@@ -40,9 +50,9 @@ systems.
 | 1 | Set up: tools and Rattle source | Done |
 | 2 | Small test: build AnTT, check true and false claims | Done |
 | 3 | Full build of the Rattle compiler | Done: 2 h 50 min, 16.1 GiB peak |
-| 4 | Write the formal contract | Next |
-| 5 | Write the calculator and its proofs | To do |
-| 6 | Try to break it: plant a pricing bug, the checker must refuse it | To do |
+| 4 | Write the formal contract | Done, reviewed by Luke |
+| 5 | Write the calculator and its proofs | Done: all proofs found by Rattle's default tactic |
+| 6 | Try to break it: plant pricing bugs, the checker must refuse them | Done: 11 of 11 refused |
 
 Every step is published whether it works or not.
 
@@ -56,18 +66,25 @@ Every step is published whether it works or not.
 | Blocked at the build | Neither builds; exact errors published |
 | Language gap | A Rattle bug or missing feature stops the work; minimal example published |
 
-## Try the small test yourself
+## Try it yourself
 
-You need x86-64 Linux, `rustup` and a C compiler.
+You need x86-64 Linux with AVX2, `rustup`, gcc and
+[Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`.
+Building the Rattle compiler took us 2 h 50 min and 16 GiB of memory.
 
 ```sh
 git clone --depth 1 https://github.com/anthropics/rattle.git
 git clone https://github.com/LukeLamb/verified-room-rates.git
-(cd rattle/antt && cargo build --release -p antt -p antt-core)   # about 11 minutes
-cd verified-room-rates/antt-smoke
-../../rattle/antt/target/release/antt check src/TrueClaims.antt    # 3 admitted
-../../rattle/antt/target/release/antt check src/FalseClaims.antt   # 2 rejected
+(cd rattle/antt && rustup target add x86_64-unknown-linux-musl)
+(cd rattle/rattle && ./bootstrap.sh)         # builds the compiler
+cd verified-room-rates
+bazel build //roomrates                      # checks every proof
+bazel run //demo                             # prints the example quotes
+python3 scripts/try_to_break_it.py           # plants 11 bugs, expects 11 refusals
 ```
+
+The quick AnTT-only test from step 2 is still in `antt-smoke/`; see the build
+log for how to run it.
 
 ## Honest limits
 
@@ -78,6 +95,11 @@ cd verified-room-rates/antt-smoke
 - The step from Rattle source to the compiler's internal form is trusted, not
   proved, and AnTT's fast kernel is itself unverified.
 - x86-64 Linux only.
+
+- Only `stay_total` has a contract. The demo program that prints the quotes
+  is ordinary unproven code around it.
+- This is a deliberately tiny program. That its proofs were found
+  automatically says little about larger or less regular code.
 
 No claim here goes beyond what the checker accepted.
 

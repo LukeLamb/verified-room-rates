@@ -27,8 +27,8 @@ hotel, not a long-term rental.
 
 ## The rules
 
-Status: **draft, under review by Luke.** The formal clauses below are accepted
-by the Rattle compiler and are in [`roomrates/src/lib.rt`](roomrates/src/lib.rt).
+Status: **reviewed and accepted by Luke on 20 December 2026, and proven.**
+The formal clauses below are in [`roomrates/src/lib.rt`](roomrates/src/lib.rt).
 The words they use (`rate_of`, `max_nights`) are defined in
 [`roomrates/specs/Lib.antt`](roomrates/specs/Lib.antt).
 
@@ -70,6 +70,10 @@ Covered by three things together:
 - rule 1 states the answer in ordinary mathematics (`ℕ`, numbers without an
   upper limit), so a wrapped-around result would break it.
 
+A proven ceiling makes the margin concrete: no stay costs more than
+1,050.00 euro (`total_bound` in the same lemmas file), far below the
+42,949,672.95 euro a `u32` of cents can hold.
+
 ### Rule 3: length of stay
 
 > A stay of zero nights, or longer than 7 nights, is rejected with a clear
@@ -97,9 +101,15 @@ ensures unknown_room {
 
 Read: if the room has no rate, the answer is the error `UnknownRoom`.
 
-Still to add in step 5: a proven statement that the rooms with a rate are
-exactly rooms 1 to 8. Today that is visible by reading the rate table, but
-not yet proven.
+That the rooms with a rate are exactly rooms 1 to 8 is proven separately, in
+[`roomrates/lemmas/Rooms.antt`](roomrates/lemmas/Rooms.antt):
+
+```
+rooms_have_rates : (room : ℕ) → 1 ≤ room → room ≤ 8 → rate_of room ≢ None
+no_other_rooms   : (room : ℕ) → (room ≡ 0) ⊎ (8 < room) → rate_of room ≡ None
+```
+
+Read: every room from 1 to 8 has a rate, and no other number does.
 
 ### Rule 5: no rounding
 

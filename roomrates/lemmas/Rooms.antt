@@ -1,0 +1,15 @@
+-- Facts about the rate table itself, proven once and checked on every build.
+from RattleGenerated.Prelude use None, Option, Some, ℕ, ◌*◌, ◌<◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌
+from Rattle.roomrates.specs use max_nights, rate_of
+
+-- Rooms 1 to 8 each have a rate.
+pub rooms_have_rates : (room : ℕ) → 1 ≤ room → room ≤ 8 → rate_of room ≢ None
+rooms_have_rates room low high = grind_qf
+
+-- No other number is a room.
+pub no_other_rooms : (room : ℕ) → (room ≡ 0) ⊎ (8 < room) → rate_of room ≡ None
+no_other_rooms room outside = grind_qf
+
+-- No stay the hotel sells costs more than 1,050.00 euro, far below what the result type can hold.
+pub total_bound : (room rate nights : ℕ) → rate_of room ≡ Some rate → nights ≤ max_nights → rate * nights ≤ 105000
+total_bound room rate nights priced short = grind_qf

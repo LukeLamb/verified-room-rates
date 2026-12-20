@@ -90,7 +90,62 @@ live automation around the clock, so the build was not allowed to starve it.
 - We sized everything for 32 GiB. The real peak was half that, so a machine
   with 24 GiB would probably manage. We have not tested that.
 
-### Next
+## 20 December 2026: steps 4, 5 and 6
 
-Step 4: write the formal contract for the five rules in
-[CONTRACT.md](CONTRACT.md).
+### Step 4: the contract
+
+- The crate lives in `roomrates/`: code and contract clauses in `src/lib.rt`,
+  the contract's vocabulary in `specs/Lib.antt`.
+- Our own Bazel module points at the Rattle checkout with
+  `local_path_override`, copied from Rattle's `tests/outside`.
+- The first `bazel run //roomrates:roomrates.dev` took 83 seconds, most of it
+  checking the standard library's contracts. Later builds take 2 to 5 seconds.
+- Luke reviewed the plain-language reading of each clause and accepted it,
+  including the one choice his rules had left open: an unknown room is
+  reported before a bad number of nights.
+
+### Step 5: code and proofs
+
+- `bazel build //roomrates` passed on the first attempt. Rattle's default
+  tactic (`auto`) found every proof; `proofs/Lib.antt` is one line.
+- Three facts about the rate table are proven in `lemmas/Rooms.antt` with
+  `grind_qf`: rooms 1 to 8 have a rate, no other number does, and no stay
+  costs more than 1,050.00 euro.
+- `bazel run //demo` prints six example quotes. The demo's printing code is
+  `#[unconfined]` and carries no contract.
+
+### Step 6: trying to break it
+
+`scripts/try_to_break_it.py` plants one bug at a time, builds, and restores
+the file. Every bug was refused, each by a named proof goal:
+
+| Planted bug | Refused by |
+|---|---|
+| One cent too much for room 8 | `returns-clause-priced` |
+| Eight nights allowed | `returns-clause-bad_nights` |
+| Zero nights allowed | `returns-clause-bad_nights` |
+| Room 9 sold as if it existed | `returns-clause-unknown_room` |
+| One cent off every stay | `returns-clause-priced` |
+| Second night free | `returns-clause-priced` |
+| Wrong error for a bad stay in a real room | `returns-then-nights-gt7-clause-bad_nights` |
+| Nights checked before the room | `returns-then-nights-gt7-clause-unknown_room` |
+| False claim: room 9 has a rate | the lemma's own proof |
+| False claim: room 8 is not a room | the lemma's own proof |
+| False claim: a lower price ceiling | the lemma's own proof |
+
+For the first bug the compiler printed the exact failing case: room 8, one
+night, 14001 where the contract demands 14000.
+
+### Things that tripped us up
+
+- A function that calls `println!` must be marked `#[unconfined]`, and so
+  must every function that calls it. The error message says so directly.
+- Nothing else. For a program this small and regular, Rattle asked for no
+  handwritten proof at all. We did not expect that.
+
+### What this does not show
+
+- The bugs were chosen by the same author as the code. An outside reviewer
+  may think of one the contract does not rule out. Please try.
+- Proof search succeeding here says little about larger programs with loops,
+  data structures or IO, where Rattle's own guide expects many rounds.

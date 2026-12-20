@@ -1,5 +1,6 @@
 -- The vocabulary of the room-rate contract.
 -- All amounts are whole euro cents. The prices are made-up examples.
+pub mod Lemmas
 from Prim.Native.Nat use suc, zero
 from RattleGenerated.Prelude use
     Bool, Err, List, None, Ok, Option, Result, Some, [], cond, eqb, false,

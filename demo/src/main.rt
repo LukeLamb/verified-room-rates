@@ -1,0 +1,20 @@
+//! Prints a few example quotes from the verified calculator.
+
+#[unconfined]
+fn show(room: u8, nights: u8) {
+    match roomrates::stay_total(room, nights) {
+        Ok(cents) => println!("Room {}, {} night(s): {}.{:02} euro", room, nights, cents / 100, cents % 100),
+        Err(roomrates::Refusal::UnknownRoom) => println!("Room {}, {} night(s): refused, no such room", room, nights),
+        Err(roomrates::Refusal::BadNights) => println!("Room {}, {} night(s): refused, stays are 1 to 7 nights", room, nights),
+    }
+}
+
+#[unconfined]
+fn main() {
+    show(1, 2);
+    show(8, 3);
+    show(4, 7);
+    show(7, 0);
+    show(5, 8);
+    show(9, 2);
+}
