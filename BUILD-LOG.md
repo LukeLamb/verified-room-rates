@@ -48,7 +48,49 @@ Each check ran in about 0.1 seconds.
 - Arithmetic needs `"native-extensions": ["nat"]` in `antt-project.json` for
   the `omega` solver to work on native numbers.
 
+## 19 to 20 December 2026: step 3, the full compiler build
+
+```sh
+(cd rattle/antt && rustup target add x86_64-unknown-linux-musl)
+cd rattle/rattle && ./bootstrap.sh
+```
+
+Run unattended overnight with [`scripts/overnight-build.sh`](scripts/overnight-build.sh),
+which checks free memory first and runs the build in its own systemd unit
+with a hard memory cap and low priority. The same machine runs the hotel's
+live automation around the clock, so the build was not allowed to starve it.
+
+| | Measured | Rattle README |
+|---|---|---|
+| Wall-clock time | 2 h 50 min (23:00 to 01:50) | four to six hours on 12 cores |
+| CPU time | 10 h 25 min | |
+| Peak memory of the build | 16.1 GiB | "with 32 GiB of memory" |
+| Memory cap we set | 26 GiB, never reached | |
+| Lowest free memory on the machine | about 20 GiB | |
+| Swap used | none | |
+
+- All five bootstrap stages completed. Stages 4 and 5 were equal byte for
+  byte, which is the bootstrap's own final check.
+- SHA-256 of `build/rattle`:
+  `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`
+  (111,869,920 bytes).
+- The bootstrap ends with the line "The compiler is build/rattle, and no
+  theorem covers it." The compiler binary is trusted, not proven; the proofs
+  cover the programs it compiles.
+- The log is full of `note: ... stays a call in ...` lines from the
+  optimizer. The Rattle README calls these harmless, and the build passed.
+- The other services on the machine ran normally throughout: no failed jobs
+  and no out-of-memory events.
+
+### Things that tripped us up
+
+- An unattended systemd unit does not read `~/.bashrc`, so `cargo` was not
+  found in a dry run. The script now sets `PATH` itself, with an optional
+  uncommitted `scripts/local.env` for unusual toolchain locations.
+- We sized everything for 32 GiB. The real peak was half that, so a machine
+  with 24 GiB would probably manage. We have not tested that.
+
 ### Next
 
-Step 3: the full compiler bootstrap (`rattle/bootstrap.sh`). Anthropic quotes
-four to six hours on 12 cores with 32 GiB of memory. To run overnight.
+Step 4: write the formal contract for the five rules in
+[CONTRACT.md](CONTRACT.md).

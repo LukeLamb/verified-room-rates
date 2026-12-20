@@ -4,14 +4,16 @@ A small hotel room-rate calculator, written in Anthropic's research language
 [Rattle](https://github.com/anthropics/rattle), with a machine-checked proof
 that the price is always right.
 
-**Status (19 December 2026):** steps 1 and 2 of 6 are done. The proof checker
-(AnTT) builds and correctly accepts true pricing statements and refuses false
-ones. The full Rattle compiler build is next. See [BUILD-LOG.md](BUILD-LOG.md).
+**Status (20 December 2026):** steps 1 to 3 of 6 are done. The proof checker
+(AnTT) accepts true pricing statements and refuses false ones, and the full
+Rattle compiler built overnight in 2 hours 50 minutes with a 16.1 GiB memory
+peak, well under the quoted 4 to 6 hours and 32 GiB. Writing the formal
+contract is next. See [BUILD-LOG.md](BUILD-LOG.md).
 
 ## What this is
 
-The program takes a room and a number of nights and returns the price of the
-stay. Next to the code sits a contract: five rules in plain language, each with
+The program takes a room (1 to 8) and a number of nights (1 to 7) and returns
+the price of the stay. Next to the code sits a contract: five rules in plain language, each with
 a formal version. Rattle's proof checker confirms the code can never break them.
 
 The subject is Hotel Gulden Vlies, an
@@ -37,8 +39,8 @@ systems.
 |---|------|--------|
 | 1 | Set up: tools and Rattle source | Done |
 | 2 | Small test: build AnTT, check true and false claims | Done |
-| 3 | Full build of the Rattle compiler (4 to 6 hours, 32 GiB) | Next |
-| 4 | Write the formal contract | To do |
+| 3 | Full build of the Rattle compiler | Done: 2 h 50 min, 16.1 GiB peak |
+| 4 | Write the formal contract | Next |
 | 5 | Write the calculator and its proofs | To do |
 | 6 | Try to break it: plant a pricing bug, the checker must refuse it | To do |
 
