@@ -125,8 +125,7 @@ If the room is unknown **and** the nights are wrong, the answer is
 
 ## Version 2: dates and the Saturday rule
 
-Status: **rule confirmed by Luke on 20 December 2026, and proven.** One point
-is still open, below.
+Status: **rule confirmed by Luke on 20 December 2026, and proven.**
 
 > A stay that includes a Saturday night must also include the Friday night
 > before it or the Sunday night after it. A Saturday night is never sold alone.
@@ -194,14 +193,16 @@ shortcut and the rule above always agree. Three proven facts in
   right weekday and that weekdays repeat every seven days, as a check on the
   numbering, not as a proof of the calendar.
 
-### Open point
+### Decided: a Friday night alone is allowed
 
-Under this rule a **Friday night on its own is allowed**. The hotel's channel
-manager is set up more strictly on some dates (a minimum stay for arrivals on
-a Friday as well). Luke to decide whether Friday alone should also be refused.
+Luke confirmed on 20 December 2026 that a Friday night on its own may be
+sold. The only fixed weekend rule is the Saturday rule above.
 
 ## Left for later versions
 
+- **Manual overrides.** The hotel can still sell a single Saturday night by
+  hand, for example to fill a gap between two bookings. The rule here is for
+  automatic selling; an override is a person's decision and is not modelled.
 - **Minimum stays that vary.** In the real hotel the minimum stay also
   depends on the time of year and the room. Version 2 proves only the one
   fixed rule above.
