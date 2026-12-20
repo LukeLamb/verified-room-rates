@@ -1,0 +1,32 @@
+-- Facts about the city tax, checked on every build.
+from RattleGenerated.Prelude use ℕ, ◌*◌, ◌+◌, ◌≡◌, ◌≤◌
+from Rattle.citytax.specs use city_tax
+
+-- A couple pays 8.50 euro a night.
+pub couple_one_night : city_tax 2 1 ≡ 850
+couple_one_night = grind_qf
+
+-- Two people for two nights: 17.00 euro. Three people for two nights, or two for three: 25.50 euro.
+pub two_people_two_nights : city_tax 2 2 ≡ 1700
+two_people_two_nights = grind_qf
+
+pub three_people_two_nights : city_tax 3 2 ≡ 2550
+three_people_two_nights = grind_qf
+
+pub two_people_three_nights : city_tax 2 3 ≡ 2550
+two_people_three_nights = grind_qf
+
+-- Nobody taxable, or no nights: nothing to pay.
+pub nobody_pays_nothing : (nights : ℕ) → city_tax 0 nights ≡ 0
+nobody_pays_nothing nights = omega
+
+pub no_nights_pay_nothing : (persons : ℕ) → city_tax persons 0 ≡ 0
+no_nights_pay_nothing persons = omega
+
+-- One more night costs each person exactly one more night's tax.
+pub one_more_night : (persons nights : ℕ) → city_tax persons (nights + 1) ≡ city_tax persons nights + 425 * persons
+one_more_night persons nights = grind
+
+-- The largest amount the function can ever return fits its result type with room to spare.
+pub ceiling : (persons nights : ℕ) → persons ≤ 255 → nights ≤ 255 → city_tax persons nights ≤ 27635625
+ceiling persons nights few short = grind

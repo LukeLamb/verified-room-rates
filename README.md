@@ -4,11 +4,17 @@ A small hotel room-rate calculator, written in Anthropic's research language
 [Rattle](https://github.com/anthropics/rattle), with a machine-checked proof
 that the price is always right.
 
-**Status (20 December 2026): version 2 is proven.** Version 1 priced a stay
-by room and nights. Version 2 adds dates and the hotel's fixed weekend rule:
-a Saturday night is never sold alone. Every rule of the [contract](CONTRACT.md)
-is proven, and 19 of 19 deliberately planted bugs were refused by the
-compiler. See [BUILD-LOG.md](BUILD-LOG.md) for the details and
+**Status (20 December 2026): version 3 is proven.**
+
+| Version | What it covers | Result |
+|---|---|---|
+| 1 | Price of a stay by room and nights | Proven |
+| 2 | Dates, and the rule that a Saturday night is never sold alone | Proven |
+| 3 | City tax and garage parking, taken from the hotel's live system | Proven, and matches the Python it came from |
+
+Every rule of the [contract](CONTRACT.md) is proven, and 30 of 30
+deliberately planted bugs were refused by the compiler. See
+[BUILD-LOG.md](BUILD-LOG.md) for the details and
 [Honest limits](#honest-limits) for what this does and does not show.
 
 ```
@@ -31,7 +37,7 @@ Room 8, from Thu 7 Jan 2027, 3 night(s): 420.00 euro
 ## What this is
 
 The program takes a room (1 to 8), a day of arrival and a number of nights
-(1 to 7) and returns the price of the stay, or the reason it is refused. Next to the code sits a contract: six rules in plain language, each with
+(1 to 7) and returns the price of the stay, or the reason it is refused. Next to the code sits a contract: rules in plain language, each with
 a formal version. Rattle's proof checker confirms the code can never break them.
 
 The subject is Hotel Gulden Vlies, an
@@ -61,7 +67,8 @@ systems.
 | 4 | Write the formal contract | Done, reviewed by Luke |
 | 5 | Write the calculator and its proofs | Done: all proofs found by Rattle's default tactic |
 | 6 | Try to break it: plant pricing bugs, the checker must refuse them | Done: 11 of 11 refused |
-| V2 | Dates and the Saturday rule | Done: proven, 19 of 19 bugs refused in total |
+| V2 | Dates and the Saturday rule | Done: proven |
+| V3 | City tax and parking, from the hotel's live system | Done: proven, 30 of 30 bugs refused in total |
 
 Every step is published whether it works or not.
 
@@ -87,9 +94,9 @@ git clone https://github.com/LukeLamb/verified-room-rates.git
 (cd rattle/antt && rustup target add x86_64-unknown-linux-musl)
 (cd rattle/rattle && ./bootstrap.sh)         # builds the compiler
 cd verified-room-rates
-bazel build //roomrates                      # checks every proof
+bazel build //roomrates //citytax //parking  # checks every proof
 bazel run //demo                             # prints the example quotes
-python3 scripts/try_to_break_it.py           # plants 19 bugs, expects 19 refusals
+python3 scripts/try_to_break_it.py           # plants 30 bugs, expects 30 refusals
 ```
 
 The quick AnTT-only test from step 2 is still in `antt-smoke/`; see the build
@@ -107,7 +114,8 @@ log for how to run it.
 
 - The step from a calendar date to a day number is done outside Rattle and is
   trusted, not proven.
-- Only `stay_total` and `quote` have contracts. The demo program that prints the quotes
+- Only the functions named in the contract are proven. Nothing here runs
+  inside the hotel's live system yet. The demo program that prints the quotes
   is ordinary unproven code around it.
 - This is a deliberately tiny program. That its proofs were found
   automatically says little about larger or less regular code.

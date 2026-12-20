@@ -1,0 +1,13 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.parking.crate.given use can_offer-given
+from Rattle.parking.specs use every_night_free
+from RattleGenerated.Prelude use ◌≡◌
+
+-- While the loop runs: the nights still to look at decide the answer,
+-- because every night already looked at had a free space.
+abbrev pub can_offer {𝓁} : can_offer-given {𝓁, _}
+can_offer = record {
+  loop-spaces = λ now. every_night_free now.spaces-iterator ≡ every_night_free now.free.now;
+}

@@ -1,0 +1,33 @@
+-- The vocabulary of the parking contract.
+pub mod Lemmas
+from RattleGenerated.Prelude use Bool, List, [], ltb, min, true, ℕ, ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌∷◌
+
+-- The garage has four spaces.
+abbrev pub garage_spaces : ℕ
+garage_spaces = 4
+
+-- The booking system lists five parking units, one more than the garage holds.
+abbrev pub listed_units : ℕ
+listed_units = 5
+
+-- Free garage spaces on one night, as far as the booking system knows:
+-- its own free count less the unit that does not exist, and never more than four.
+-- (Subtraction of whole numbers stops at zero.)
+abbrev pub capped_free : ℕ → ℕ
+capped_free listed_free = min garage_spaces (listed_free - (listed_units - garage_spaces))
+
+-- Free spaces on one night after the spaces already promised: holds, and offers still open.
+abbrev pub free_spaces : ℕ → ℕ → ℕ → ℕ
+free_spaces listed_free holds offers = capped_free listed_free - (holds + offers)
+
+-- A space can be offered for a stay when every night of it has at least one free space.
+abbrev pub every_night_free : List ℕ → Bool
+every_night_free [] = true
+every_night_free (free ∷ rest) = ltb 0 free && every_night_free rest
+
+-- The price of a space: 20 euro a night, in cents.
+abbrev pub per_night : ℕ
+per_night = 2000
+
+abbrev pub parking_total : ℕ → ℕ
+parking_total nights = per_night * nights

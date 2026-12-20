@@ -1,0 +1,24 @@
+-- Facts about the parking rules, checked on every build.
+from RattleGenerated.Prelude use ℕ, ◌*◌, ◌+◌, ◌≡◌, ◌≤◌
+from Rattle.parking.specs use capped_free, free_spaces, garage_spaces, parking_total
+
+-- Whatever the booking system says, there are never more than four free spaces.
+pub never_more_than_garage : (listed_free holds offers : ℕ) → free_spaces listed_free holds offers ≤ garage_spaces
+never_more_than_garage listed_free holds offers = omega
+
+-- The fifth unit is never counted: five listed as free means four.
+pub fifth_unit_not_counted : capped_free 5 ≡ 4
+fifth_unit_not_counted = grind_qf
+
+-- One unit listed as free is the unit that does not exist: nothing is free.
+pub last_listed_unit_is_not_real : (holds offers : ℕ) → free_spaces 1 holds offers ≡ 0
+last_listed_unit_is_not_real holds offers = omega
+
+-- Spaces promised and spaces still free never add up to more than the garage holds.
+pub never_overpromised : (listed_free holds offers : ℕ) → holds + offers ≤ garage_spaces
+    → holds + offers + free_spaces listed_free holds offers ≤ garage_spaces
+never_overpromised listed_free holds offers fits = omega
+
+-- Two nights cost 40.00 euro.
+pub two_nights : parking_total 2 ≡ 4000
+two_nights = grind_qf

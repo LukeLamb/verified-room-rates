@@ -1,0 +1,38 @@
+#![targets("x86_64-linux")]
+
+/// Free garage spaces on one night.
+///
+/// `listed_free` is the booking system's count of free parking units,
+/// `holds` the spaces the hotel has promised on its own, and `offers` the
+/// offers to guests that are still open.
+#[total]
+pub fn free_spaces(listed_free: u8, holds: u8, offers: u8) -> u8
+    ensures { result ≡ specs.free_spaces listed_free holds offers }
+{
+    let real = if listed_free > 1 { listed_free - 1 } else { 0 };
+    let capped = if real > 4 { 4 } else { real };
+    let promised = holds as u16 + offers as u16;
+    if promised >= capped as u16 { 0 } else { capped - promised as u8 }
+}
+
+/// Whether a space may be offered for a stay: `free` holds the free spaces
+/// for each night of it, and every night needs at least one.
+#[total]
+pub fn can_offer(free: &[u8]) -> bool
+    ensures { result ≡ specs.every_night_free free.now }
+{
+    for &spaces in free {
+        if spaces == 0 {
+            return false;
+        }
+    }
+    true
+}
+
+/// The price of a parking space for a stay, in euro cents.
+#[total]
+pub fn parking_total(nights: u8) -> u32
+    ensures { result ≡ specs.parking_total nights }
+{
+    2000 * nights as u32
+}

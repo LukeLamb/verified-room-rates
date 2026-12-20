@@ -177,3 +177,32 @@ night, 14001 where the contract demands 14000.
 - The calendar itself. That day 739,983 is 2 January 2027 is Python's word,
   not a theorem.
 - Still a small, regular program with no loops and no data structures.
+
+## 20 December 2026: version 3, city tax and parking
+
+- Two new crates, `citytax/` and `parking/`, each with its own specs, proofs
+  and lemmas. The rules come from the hotel's Python automation (Forge).
+- City tax: one multiplication, proven by the default tactic. Eight facts in
+  `lemmas/Examples.antt`, including amounts taken from real folios.
+- Parking: `free_spaces` and `parking_total` were proven by the default
+  tactic. `can_offer` has a `for` loop, the first in this repository.
+- The loop needed an invariant. The compiler's error printed the record to
+  fill in and the file to put it in. One line was enough: "the nights still
+  to look at decide the answer". The default tactic did the rest.
+- `scripts/compare_with_forge.py` checks the formulas against Forge's own
+  functions: 65,536 city tax cases and 256 parking cases, no differences.
+- Eleven more planted bugs, 30 in total, all refused. One, offering a space
+  although a night is full, was caught by the loop invariant
+  (`loop-spaces-preserved`).
+
+### Things that tripped us up
+
+- Nothing new. The loop took two builds: one to read what the compiler
+  wanted, one with the invariant.
+
+### What this does not show
+
+- That the rules are right for the hotel. The proofs show the code matches
+  the stated rules; the hotel decides the rules.
+- Anything about Forge in operation. The comparison reads two pure functions
+  from Forge's source; nothing was installed in or changed in Forge.

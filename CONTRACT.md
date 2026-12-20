@@ -198,6 +198,94 @@ shortcut and the rule above always agree. Three proven facts in
 Luke confirmed on 20 December 2026 that a Friday night on its own may be
 sold. The only fixed weekend rule is the Saturday rule above.
 
+## Version 3: city tax and parking
+
+Status: **proven on 20 December 2026.** These are the first rules taken from
+the hotel's own automation system (Forge, in Python), not invented for this
+repository. The amounts are the hotel's real ones.
+
+### City tax
+
+> The city tax is 4.25 euro for each taxable person for each night.
+
+```rattle
+#[total]
+pub fn city_tax(persons: u8, nights: u8) -> u32
+    ensures { result ≡ specs.city_tax persons nights }
+```
+
+with, in [`citytax/specs/Lib.antt`](citytax/specs/Lib.antt):
+
+```
+city_tax persons nights = per_person_night * persons * nights     -- per_person_night = 425
+```
+
+Read: the answer, in cents, is exactly 425 times the persons times the nights.
+
+Proven examples in [`citytax/lemmas/Examples.antt`](citytax/lemmas/Examples.antt):
+a couple pays 8.50 a night; two people for two nights pay 17.00; three people
+for two nights, or two for three, pay 25.50; nobody taxable or no nights
+costs nothing.
+
+Not decided here: **who is taxable.** The caller passes the number of taxable
+persons. Whether children count is the hotel's decision and is not modelled.
+
+### Parking
+
+> The garage has four spaces. The booking system lists five parking units,
+> so its count of free units is one too high and is never trusted above four.
+> Spaces the hotel has already promised, and offers still open, come off.
+> A space is offered for a stay only when every night of it has one free.
+> A space costs 20 euro a night.
+
+```rattle
+#[total]
+pub fn free_spaces(listed_free: u8, holds: u8, offers: u8) -> u8
+    ensures { result ≡ specs.free_spaces listed_free holds offers }
+
+#[total]
+pub fn can_offer(free: &[u8]) -> bool
+    ensures { result ≡ specs.every_night_free free.now }
+
+#[total]
+pub fn parking_total(nights: u8) -> u32
+    ensures { result ≡ specs.parking_total nights }
+```
+
+with, in [`parking/specs/Lib.antt`](parking/specs/Lib.antt):
+
+```
+capped_free listed_free = min garage_spaces (listed_free - (listed_units - garage_spaces))
+free_spaces listed_free holds offers = capped_free listed_free - (holds + offers)
+
+every_night_free [] = true
+every_night_free (free ∷ rest) = ltb 0 free && every_night_free rest
+```
+
+Read: take the listed free units, drop the one that does not exist, never go
+above four, then subtract what is promised; subtraction stops at zero. A stay
+can be offered a space when each night's count is above zero.
+
+Proven in [`parking/lemmas/Spaces.antt`](parking/lemmas/Spaces.antt):
+
+- there are never more than four free spaces, whatever the booking system says;
+- five units listed as free means four spaces;
+- one unit listed as free means none;
+- spaces promised plus spaces still free never exceed four.
+
+`can_offer` walks through the nights in a loop. Its proof needed one
+handwritten line, the loop's invariant, in
+[`parking/proofs/Invariants.antt`](parking/proofs/Invariants.antt).
+
+One difference from Forge today: when more is promised than the garage holds,
+Forge reports a negative number; `free_spaces` reports zero.
+
+### Checked against Forge
+
+`scripts/compare_with_forge.py` runs Forge's own Python functions beside the
+formulas above: 65,536 city tax cases and 256 parking cases, no differences.
+This is a test, not a proof: it shows the two agree on those inputs today.
+
 ## Left for later versions
 
 - **Manual overrides.** The hotel can still sell a single Saturday night by
@@ -207,7 +295,7 @@ sold. The only fixed weekend rule is the Saturday rule above.
   depends on the time of year and the room. Version 2 proves only the one
   fixed rule above.
 - **Prices that change by date**: season and weekend prices.
-- Parking, the Bruges city tax line, VAT and breakfast.
+- VAT and breakfast.
 
 Each needs its own rules here first.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Step 6: plant one bug at a time and check that the build refuses each.
 
-For every bug below, this script edits one file, runs `bazel build //roomrates`,
+For every bug below, this script edits one file, runs `bazel build` on the three crates,
 records whether the build passed, and restores the file. A bug that still
 builds is a hole in the contract. Run it from the repository root.
 """
@@ -10,6 +10,11 @@ import pathlib, re, subprocess, sys
 CODE = pathlib.Path("roomrates/src/lib.rt")
 LEMMAS = pathlib.Path("roomrates/lemmas/Rooms.antt")
 DAYS = pathlib.Path("roomrates/lemmas/Days.antt")
+TAX = pathlib.Path("citytax/src/lib.rt")
+TAX_FACTS = pathlib.Path("citytax/lemmas/Examples.antt")
+PARKING = pathlib.Path("parking/src/lib.rt")
+PARKING_FACTS = pathlib.Path("parking/lemmas/Spaces.antt")
+TARGETS = ["//roomrates", "//citytax", "//parking"]
 
 BUGS = [
     ("One cent too much for room 8", CODE, "8 => 14000,", "8 => 14001,"),
@@ -36,11 +41,24 @@ BUGS = [
     ("Saturday rule skipped for room 7", CODE, "if nights == 1 && weekday == 5 {", "if room != 7 && nights == 1 && weekday == 5 {"),
     ("Claim that 2 January 2027 is a Friday", DAYS, "weekday 739983 ≡ 5", "weekday 739983 ≡ 4"),
     ("Claim that one-night stays always keep the rule", DAYS, "2 ≤ nights → KeepsSaturdayRule", "1 ≤ nights → KeepsSaturdayRule"),
+    # Version 3: city tax.
+    ("City tax at 4.20 instead of 4.25", TAX, "425 * persons", "420 * persons"),
+    ("City tax charged for one night only", TAX, "425 * persons as u32 * nights as u32", "425 * persons as u32"),
+    ("City tax charged per room, not per person", TAX, "425 * persons as u32 * nights as u32", "425 * nights as u32"),
+    ("Claim that a couple pays 8.40 a night", TAX_FACTS, "city_tax 2 1 ≡ 850", "city_tax 2 1 ≡ 840"),
+    # Version 3: parking.
+    ("The fifth parking unit counted as real", PARKING, "{ listed_free - 1 }", "{ listed_free }"),
+    ("Five cars allowed in a four-space garage", PARKING, "if real > 4 { 4 }", "if real > 5 { 5 }"),
+    ("Open offers ignored when counting spaces", PARKING, "holds as u16 + offers as u16", "holds as u16"),
+    ("Space offered although one night is full", PARKING, "if spaces == 0 {", "if spaces == 0 && false {"),
+    ("Space refused although every night is free", PARKING, "    true\n}", "    false\n}"),
+    ("Parking at 25 euro a night", PARKING, "2000 * nights", "2500 * nights"),
+    ("Claim that five listed units mean five spaces", PARKING_FACTS, "capped_free 5 ≡ 4", "capped_free 5 ≡ 5"),
 ]
 
 def build():
     """Returns (passed, why): why names the proof goal or error that stopped the build."""
-    run = subprocess.run(["bazel", "build", "//roomrates"], capture_output=True, text=True)
+    run = subprocess.run(["bazel", "build", "--keep_going"] + TARGETS, capture_output=True, text=True)
     out = run.stdout + run.stderr
     goals = re.findall(r"goal (\w+-[\w-]+)", out) or re.findall(r"in `(\w+)`", out)
     errors = re.findall(r"^(?:error|.*\.antt:\d+:\d+): ?(.{0,70})", out, re.M)

@@ -1,0 +1,12 @@
+#![targets("x86_64-linux")]
+
+/// The city tax for a stay, in euro cents.
+///
+/// `persons` is the number of people the tax applies to. Who that is (for
+/// example whether children count) is decided by the caller, not here.
+#[total]
+pub fn city_tax(persons: u8, nights: u8) -> u32
+    ensures { result ≡ specs.city_tax persons nights }
+{
+    425 * persons as u32 * nights as u32
+}

@@ -1,0 +1,11 @@
+-- The vocabulary of the city tax contract. All amounts are whole euro cents.
+pub mod Lemmas
+from RattleGenerated.Prelude use ℕ, ◌*◌
+
+-- What the hotel charges each taxable person for each night: 4.25 euro.
+abbrev pub per_person_night : ℕ
+per_person_night = 425
+
+-- The city tax for a stay.
+abbrev pub city_tax : ℕ → ℕ → ℕ
+city_tax persons nights = per_person_night * persons * nights
