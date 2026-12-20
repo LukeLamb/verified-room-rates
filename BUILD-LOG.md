@@ -149,3 +149,31 @@ night, 14001 where the contract demands 14000.
   may think of one the contract does not rule out. Please try.
 - Proof search succeeding here says little about larger programs with loops,
   data structures or IO, where Rattle's own guide expects many rounds.
+
+## 20 December 2026: version 2, dates and the Saturday rule
+
+- New function `quote(room, arrival, nights)`. `arrival` is Python's
+  `date.toordinal()`, so a Python caller needs no conversion code of its own.
+- The rule is written in the spec the way the hotel states it, over every
+  night of the stay. The code uses a two-line shortcut. The default tactic
+  proved that the two agree, with no handwritten proof for the function.
+- Seven facts in `lemmas/Days.antt` are proven with `omega` and `grind_qf`.
+  One needed a short handwritten term (a case split with `elim`).
+- `bazel build //roomrates` still takes 2 to 3 seconds.
+- Eight more planted bugs, 19 in total, all refused. Among them: selling a
+  Saturday alone, mistaking Sunday for Saturday, weekdays off by one,
+  refusing two-night Saturday stays, and skipping the rule for one room.
+
+### Things that tripped us up
+
+- A pattern like `inl x` in a proof needs `inl` imported; the error message
+  named the fix.
+- A wrong day number in a comment: the first draft said 2 January 2027 was
+  day 740,199. It is 739,983. Comments are not checked; the lemma
+  `saturday_2_jan_2027` is, and it holds the right number.
+
+### What this does not show
+
+- The calendar itself. That day 739,983 is 2 January 2027 is Python's word,
+  not a theorem.
+- Still a small, regular program with no loops and no data structures.

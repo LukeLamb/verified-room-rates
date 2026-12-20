@@ -6,6 +6,17 @@ fn show(room: u8, nights: u8) {
         Ok(cents) => println!("Room {}, {} night(s): {}.{:02} euro", room, nights, cents / 100, cents % 100),
         Err(roomrates::Refusal::UnknownRoom) => println!("Room {}, {} night(s): refused, no such room", room, nights),
         Err(roomrates::Refusal::BadNights) => println!("Room {}, {} night(s): refused, stays are 1 to 7 nights", room, nights),
+        Err(roomrates::Refusal::SaturdayAlone) => println!("Room {}, {} night(s): refused", room, nights),
+    }
+}
+
+#[unconfined]
+fn show_dated(room: u8, date: &str, arrival: u32, nights: u8) {
+    match roomrates::quote(room, arrival, nights) {
+        Ok(cents) => println!("Room {}, from {}, {} night(s): {}.{:02} euro", room, date, nights, cents / 100, cents % 100),
+        Err(roomrates::Refusal::UnknownRoom) => println!("Room {}, from {}, {} night(s): refused, no such room", room, date, nights),
+        Err(roomrates::Refusal::BadNights) => println!("Room {}, from {}, {} night(s): refused, stays are 1 to 7 nights", room, date, nights),
+        Err(roomrates::Refusal::SaturdayAlone) => println!("Room {}, from {}, {} night(s): refused, a Saturday night is not sold alone", room, date, nights),
     }
 }
 
@@ -17,4 +28,12 @@ fn main() {
     show(7, 0);
     show(5, 8);
     show(9, 2);
+    println!("");
+    // Day numbers are Python's date.toordinal(): 739982 is Friday 1 January 2027.
+    show_dated(1, "Fri 1 Jan 2027", 739982, 1);
+    show_dated(1, "Fri 1 Jan 2027", 739982, 2);
+    show_dated(1, "Sat 2 Jan 2027", 739983, 1);
+    show_dated(1, "Sat 2 Jan 2027", 739983, 2);
+    show_dated(1, "Sun 3 Jan 2027", 739984, 1);
+    show_dated(8, "Thu 7 Jan 2027", 739988, 3);
 }

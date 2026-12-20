@@ -38,3 +38,32 @@ rate_of room =
   cond (eqb room 6) (Some cosy_double) (
   cond (eqb room 7) (Some budget_xs) (
   cond (eqb room 8) (Some comfortable_family) None)))))))
+
+-- ---------------------------------------------------------------------------
+-- Version 2: dates and the Saturday rule.
+--
+-- A day is a whole number: its count in the ordinary calendar, where day 1 is
+-- Monday 1 January of the year 1. This is the number Python calls
+-- `date.toordinal()`. Day 739,983 is Saturday 2 January 2027.
+
+-- The day of the week: 0 is Monday, 5 is Saturday, 6 is Sunday.
+abbrev pub weekday : ℕ → ℕ
+weekday day = (day + 6) % 7
+
+abbrev pub IsSaturday : ℕ → Type 0
+IsSaturday day = weekday day ≡ 5
+
+-- The nights of a stay are the day of arrival and the days after it, `nights` in all.
+abbrev pub InStay : ℕ → ℕ → ℕ → Type 0
+InStay arrival nights day = (arrival ≤ day) × (day < arrival + nights)
+
+-- The night before `day` is in the stay exactly when `day` is not the first night.
+abbrev pub NightBeforeInStay : ℕ → ℕ → Type 0
+NightBeforeInStay arrival day = arrival < day
+
+-- The Saturday rule: every Saturday night of the stay comes with the Sunday night
+-- after it or the Friday night before it. A Saturday night is never sold alone.
+abbrev pub KeepsSaturdayRule : ℕ → ℕ → Type 0
+KeepsSaturdayRule arrival nights =
+  (day : ℕ) → InStay arrival nights day → IsSaturday day
+  → InStay arrival nights (day + 1) ⊎ NightBeforeInStay arrival day

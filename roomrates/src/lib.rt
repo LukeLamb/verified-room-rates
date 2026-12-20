@@ -6,6 +6,8 @@ pub enum Refusal {
     UnknownRoom,
     /// The stay is zero nights, or longer than the hotel sells.
     BadNights,
+    /// The stay is a Saturday night on its own.
+    SaturdayAlone,
 }
 
 /// The price of a stay, in euro cents.
@@ -35,4 +37,36 @@ pub fn stay_total(room: u8, nights: u8) -> Result<u32, Refusal>
         return Err(Refusal::BadNights);
     }
     Ok(rate * nights as u32)
+}
+
+/// The price of a stay that starts on a given day, in euro cents.
+///
+/// `arrival` is the day's number in the ordinary calendar, as Python's
+/// `date.toordinal()` gives it.
+#[total]
+pub fn quote(room: u8, arrival: u32, nights: u8) -> Result<u32, Refusal>
+    ensures priced {
+        (rate : ℕ) → specs.rate_of room ≡ Some rate → 1 ≤ nights → nights ≤ specs.max_nights
+        → specs.KeepsSaturdayRule arrival nights
+        → result ≡ Ok (rate * nights)
+    }
+    ensures saturday_alone {
+        (rate : ℕ) → specs.rate_of room ≡ Some rate → 1 ≤ nights → nights ≤ specs.max_nights
+        → ¬ (specs.KeepsSaturdayRule arrival nights)
+        → result ≡ Err types.Refusal.SaturdayAlone
+    }
+    ensures unknown_room {
+        specs.rate_of room ≡ None → result ≡ Err types.Refusal.UnknownRoom
+    }
+    ensures bad_nights {
+        (rate : ℕ) → specs.rate_of room ≡ Some rate → (nights ≡ 0) ⊎ (specs.max_nights < nights)
+        → result ≡ Err types.Refusal.BadNights
+    }
+{
+    let total = stay_total(room, nights)?;
+    let weekday = (arrival as u64 + 6) % 7;
+    if nights == 1 && weekday == 5 {
+        return Err(Refusal::SaturdayAlone);
+    }
+    Ok(total)
 }

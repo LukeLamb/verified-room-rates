@@ -1,0 +1,27 @@
+-- Facts about days of the week and the Saturday rule, checked on every build.
+from RattleGenerated.Prelude use inl, inr, ℕ, ◌%◌, ◌+◌, ◌<◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌
+from Rattle.roomrates.specs use IsSaturday, KeepsSaturdayRule, weekday
+
+-- Known dates, as a check on the day numbering. (Python: date(2027, 1, 2).toordinal() == 739983.)
+pub friday_1_jan_2027 : weekday 739982 ≡ 4
+friday_1_jan_2027 = grind_qf
+
+pub saturday_2_jan_2027 : weekday 739983 ≡ 5
+saturday_2_jan_2027 = grind_qf
+
+pub sunday_3_jan_2027 : weekday 739984 ≡ 6
+sunday_3_jan_2027 = grind_qf
+
+-- The days of the week repeat every seven days.
+pub week_repeats : (day : ℕ) → weekday (day + 7) ≡ weekday day
+week_repeats day = omega
+
+-- What the rule comes to: one night starting on a Saturday is the only stay it refuses.
+pub one_saturday_night_breaks_rule : (arrival : ℕ) → IsSaturday arrival → ¬ (KeepsSaturdayRule arrival 1)
+one_saturday_night_breaks_rule arrival saturday = λ keeps. elim (keeps arrival (omega, omega) saturday) [ inl sunday ↦ absurd omega | inr friday ↦ absurd omega ]
+
+pub two_nights_keep_rule : (arrival nights : ℕ) → 2 ≤ nights → KeepsSaturdayRule arrival nights
+two_nights_keep_rule arrival nights long = λ day within saturday. omega
+
+pub other_days_keep_rule : (arrival nights : ℕ) → nights ≤ 7 → weekday arrival ≢ 5 → KeepsSaturdayRule arrival nights
+other_days_keep_rule arrival nights short not_saturday = λ day within saturday. omega

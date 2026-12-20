@@ -1,2 +1,3 @@
--- Proven facts about the rate table.
+-- Proven facts about the rate table and the calendar.
+pub mod Days
 pub mod Rooms

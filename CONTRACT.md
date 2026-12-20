@@ -123,12 +123,88 @@ exact product. There is no division and no fraction anywhere to round.
 If the room is unknown **and** the nights are wrong, the answer is
 `UnknownRoom`: the room is checked first.
 
+## Version 2: dates and the Saturday rule
+
+Status: **rule confirmed by Luke on 20 December 2026, and proven.** One point
+is still open, below.
+
+> A stay that includes a Saturday night must also include the Friday night
+> before it or the Sunday night after it. A Saturday night is never sold alone.
+
+This holds for all eight rooms, all year.
+
+The function under contract takes the day of arrival as well:
+
+```rattle
+#[total]
+pub fn quote(room: u8, arrival: u32, nights: u8) -> Result<u32, Refusal>
+```
+
+`arrival` is the day's number in the ordinary calendar, where day 1 is Monday
+1 January of the year 1. Python calls this `date.toordinal()`. Saturday
+2 January 2027 is day 739,983.
+
+### The rule, stated formally
+
+In [`roomrates/specs/Lib.antt`](roomrates/specs/Lib.antt):
+
+```
+KeepsSaturdayRule arrival nights =
+  (day : ℕ) → InStay arrival nights day → IsSaturday day
+  → InStay arrival nights (day + 1) ⊎ NightBeforeInStay arrival day
+```
+
+Read: for every day, if that day is a night of the stay and it is a Saturday,
+then the next night (Sunday) is in the stay, or the night before (Friday) is.
+
+### The clauses
+
+```
+ensures priced {
+    (rate : ℕ) → specs.rate_of room ≡ Some rate → 1 ≤ nights → nights ≤ specs.max_nights
+    → specs.KeepsSaturdayRule arrival nights
+    → result ≡ Ok (rate * nights)
+}
+ensures saturday_alone {
+    (rate : ℕ) → specs.rate_of room ≡ Some rate → 1 ≤ nights → nights ≤ specs.max_nights
+    → ¬ (specs.KeepsSaturdayRule arrival nights)
+    → result ≡ Err types.Refusal.SaturdayAlone
+}
+```
+
+Read: a real room, for 1 to 7 nights, is priced exactly as in version 1 when
+the stay keeps the Saturday rule, and is refused with `SaturdayAlone` when it
+does not. Rules 3 and 4 carry over unchanged, and are checked first.
+
+### The code is shorter than the rule
+
+The code does not walk through the nights of the stay. It refuses when the
+stay is one night and the arrival is a Saturday. The proofs show that this
+shortcut and the rule above always agree. Three proven facts in
+[`roomrates/lemmas/Days.antt`](roomrates/lemmas/Days.antt) spell it out:
+
+- one night starting on a Saturday breaks the rule;
+- every stay of two nights or more keeps it;
+- every stay that does not start on a Saturday keeps it.
+
+### What is trusted, not proven
+
+- That day 739,983 really is 2 January 2027. The calendar-to-number step is
+  done outside Rattle (by Python). We prove three known dates fall on the
+  right weekday and that weekdays repeat every seven days, as a check on the
+  numbering, not as a proof of the calendar.
+
+### Open point
+
+Under this rule a **Friday night on its own is allowed**. The hotel's channel
+manager is set up more strictly on some dates (a minimum stay for arrivals on
+a Friday as well). Luke to decide whether Friday alone should also be refused.
+
 ## Left for later versions
 
-- **Minimum stay.** In the real hotel the minimum stay depends on the time of
-  year and the day of the week. For example, a Saturday night is never sold
-  on its own: weekends are at least Friday and Saturday, or Saturday and
-  Sunday. Proving this needs dates, which version 1 does not have.
+- **Minimum stays that vary.** In the real hotel the minimum stay also
+  depends on the time of year and the room. Version 2 proves only the one
+  fixed rule above.
 - **Prices that change by date**: season and weekend prices.
 - Parking, the Bruges city tax line, VAT and breakfast.
 
