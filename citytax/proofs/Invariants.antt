@@ -1,0 +1,15 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.citytax.crate.given use persons_from-given
+from Rattle.citytax.specs use children_from
+from RattleGenerated.Prelude use length, ◌+◌, ◌≡◌, ◌≤◌
+
+-- While the loop runs: the children counted so far, plus those still to come
+-- that are old enough, make up the full count. The second line keeps the
+-- counter small enough never to overflow.
+abbrev pub persons_from {𝓁} : persons_from-given {𝓁, _}
+persons_from = record {
+  loop-age = λ now. (now.count + children_from now.from_age now.age-iterator ≡ children_from now.from_age now.child_ages.now)
+                    × (now.count + length now.age-iterator ≤ length now.child_ages.now);
+}

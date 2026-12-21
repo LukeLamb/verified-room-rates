@@ -288,6 +288,60 @@ Forge reports a negative number; `free_spaces` reports zero.
 formulas above: 65,536 city tax cases and 256 parking cases, no differences.
 This is a test, not a proof: it shows the two agree on those inputs today.
 
+## Version 4: children and the city tax
+
+Status: **proven on 21 December 2026.**
+
+> The persons who count for the city tax are every adult, and each child at
+> or above a given age. The tax is 4.25 euro for each of them for each night.
+
+The age is passed in by the caller. A hotel may charge from one age while its
+city counts from another; the same proven function serves both, each with its
+own age. The ages themselves are the hotel's business and are not in this
+repository.
+
+```rattle
+#[total]
+pub fn persons_from(from_age: u8, adults: u8, child_ages: &[u8]) -> u32
+    requires { length child_ages.now ≤ specs.most_children }
+    ensures counted { result ≡ specs.persons_from from_age adults child_ages.now }
+    ensures bounded { result ≤ adults + length child_ages.now }
+
+#[total]
+pub fn city_tax_from(from_age: u8, adults: u8, child_ages: &[u8], nights: u8) -> u32
+    requires { length child_ages.now ≤ specs.most_children }
+    ensures { result ≡ specs.city_tax (specs.persons_from from_age adults child_ages.now) nights }
+```
+
+with, in [`citytax/specs/Lib.antt`](citytax/specs/Lib.antt):
+
+```
+children_from from_age [] = 0
+children_from from_age (age ∷ rest) = cond (leb from_age age) 1 0 + children_from from_age rest
+
+persons_from from_age adults child_ages = adults + children_from from_age child_ages
+```
+
+Read: go through the children's ages; each one that is the given age or older
+adds one. Add the adults.
+
+`requires` is new here. It is a promise the caller makes: no more than 50
+children in one booking. Without it the multiplication could overflow, and
+the compiler refused the code until the limit was stated.
+
+Proven in [`citytax/lemmas/Children.antt`](citytax/lemmas/Children.antt):
+
+- with no children, the persons who count are the adults;
+- never more children count than there are children;
+- from age 0, every child counts;
+- a higher age never counts more children than a lower one.
+
+The last fact matters for a hotel: the count made at the older age can never
+exceed the count made at the younger age, for any booking.
+
+Not modelled: a child whose age is not known. The caller decides how to
+treat them before calling.
+
 ## Left for later versions
 
 - **Manual overrides.** The hotel can still sell a single Saturday night by

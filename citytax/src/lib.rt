@@ -10,3 +10,29 @@ pub fn city_tax(persons: u8, nights: u8) -> u32
 {
     425 * persons as u32 * nights as u32
 }
+
+/// The persons who count for the city tax: every adult, and each child whose
+/// age is `from_age` or more.
+#[total]
+pub fn persons_from(from_age: u8, adults: u8, child_ages: &[u8]) -> u32
+    requires { length child_ages.now ≤ specs.most_children }
+    ensures counted { result ≡ specs.persons_from from_age adults child_ages.now }
+    ensures bounded { result ≤ adults + length child_ages.now }
+{
+    let mut count: u32 = 0;
+    for &age in child_ages {
+        if age >= from_age {
+            count += 1;
+        }
+    }
+    adults as u32 + count
+}
+
+/// The city tax for a booking with children, in euro cents.
+#[total]
+pub fn city_tax_from(from_age: u8, adults: u8, child_ages: &[u8], nights: u8) -> u32
+    requires { length child_ages.now ≤ specs.most_children }
+    ensures { result ≡ specs.city_tax (specs.persons_from from_age adults child_ages.now) nights }
+{
+    425 * persons_from(from_age, adults, child_ages) * nights as u32
+}

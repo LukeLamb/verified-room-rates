@@ -4,15 +4,16 @@ A small hotel room-rate calculator, written in Anthropic's research language
 [Rattle](https://github.com/anthropics/rattle), with a machine-checked proof
 that the price is always right.
 
-**Status (20 December 2026): version 3 is proven.**
+**Status (21 December 2026): version 4 is proven.**
 
 | Version | What it covers | Result |
 |---|---|---|
 | 1 | Price of a stay by room and nights | Proven |
 | 2 | Dates, and the rule that a Saturday night is never sold alone | Proven |
 | 3 | City tax and garage parking, taken from the hotel's live system | Proven, and matches the Python it came from |
+| 4 | City tax when a booking has children: who counts, by age | Proven |
 
-Every rule of the [contract](CONTRACT.md) is proven, and 30 of 30
+Every rule of the [contract](CONTRACT.md) is proven, and 36 of 36
 deliberately planted bugs were refused by the compiler. See
 [BUILD-LOG.md](BUILD-LOG.md) for the details and
 [Honest limits](#honest-limits) for what this does and does not show.
@@ -96,7 +97,7 @@ git clone https://github.com/LukeLamb/verified-room-rates.git
 cd verified-room-rates
 bazel build //roomrates //citytax //parking  # checks every proof
 bazel run //demo                             # prints the example quotes
-python3 scripts/try_to_break_it.py           # plants 30 bugs, expects 30 refusals
+python3 scripts/try_to_break_it.py           # plants 36 bugs, expects 36 refusals
 ```
 
 The quick AnTT-only test from step 2 is still in `antt-smoke/`; see the build

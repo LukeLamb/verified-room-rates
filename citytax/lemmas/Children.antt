@@ -1,0 +1,32 @@
+-- Facts about counting children, checked on every build.
+from RattleGenerated.Prelude use List, [], length, ℕ, ◌+◌, ◌≡◌, ◌≤◌, ◌∷◌
+from Rattle.citytax.specs use children_from, persons_from
+
+-- With no children, the persons who count are the adults.
+pub adults_only : (from_age adults : ℕ) → persons_from from_age adults [] ≡ adults
+adults_only from_age adults = omega
+
+-- Two adults with children aged 5 and 14: from age 10 three persons count, from age 18 two.
+pub example_from_10 : persons_from 10 2 (5 ∷ 14 ∷ []) ≡ 3
+example_from_10 = grind_qf
+
+pub example_from_18 : persons_from 18 2 (5 ∷ 14 ∷ []) ≡ 2
+example_from_18 = grind_qf
+
+-- Never more children count than there are children.
+pub at_most_all : (from_age : ℕ) (ages : List ℕ) → children_from from_age ages ≤ length ages
+at_most_all from_age [] = omega
+at_most_all from_age (age ∷ rest) = grind (at_most_all from_age rest)
+
+-- From age 0, every child counts.
+pub from_zero_all_count : (ages : List ℕ) → children_from 0 ages ≡ length ages
+from_zero_all_count [] = omega
+from_zero_all_count (age ∷ rest) = grind (from_zero_all_count rest)
+
+-- A higher age never counts more children than a lower one. So a rule that
+-- counts from an older age never counts more persons than one that counts
+-- from a younger age.
+pub higher_age_counts_fewer : (lower higher : ℕ) → lower ≤ higher → (ages : List ℕ)
+    → children_from higher ages ≤ children_from lower ages
+higher_age_counts_fewer lower higher order [] = omega
+higher_age_counts_fewer lower higher order (age ∷ rest) = grind (higher_age_counts_fewer lower higher order rest)

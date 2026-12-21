@@ -1,6 +1,6 @@
 -- The vocabulary of the city tax contract. All amounts are whole euro cents.
 pub mod Lemmas
-from RattleGenerated.Prelude use ℕ, ◌*◌
+from RattleGenerated.Prelude use List, [], cond, leb, ℕ, ◌*◌, ◌+◌, ◌∷◌
 
 -- What the hotel charges each taxable person for each night: 4.25 euro.
 abbrev pub per_person_night : ℕ
@@ -9,3 +9,22 @@ per_person_night = 425
 -- The city tax for a stay.
 abbrev pub city_tax : ℕ → ℕ → ℕ
 city_tax persons nights = per_person_night * persons * nights
+
+-- ---------------------------------------------------------------------------
+-- Children. A booking gives the number of adults and the age of each child.
+-- Which children count depends on an age: a child counts from that age on.
+-- The age is given by the caller, so that the hotel's own rule and the
+-- city's rule can each use this with their own age.
+
+-- How many of the children are at or above the age.
+abbrev pub children_from : ℕ → List ℕ → ℕ
+children_from from_age [] = 0
+children_from from_age (age ∷ rest) = cond (leb from_age age) 1 0 + children_from from_age rest
+
+-- The persons who count: every adult, and each child at or above the age.
+abbrev pub persons_from : ℕ → ℕ → List ℕ → ℕ
+persons_from from_age adults child_ages = adults + children_from from_age child_ages
+
+-- The largest number of children the functions accept in one booking.
+abbrev pub most_children : ℕ
+most_children = 50

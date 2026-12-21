@@ -12,6 +12,7 @@ LEMMAS = pathlib.Path("roomrates/lemmas/Rooms.antt")
 DAYS = pathlib.Path("roomrates/lemmas/Days.antt")
 TAX = pathlib.Path("citytax/src/lib.rt")
 TAX_FACTS = pathlib.Path("citytax/lemmas/Examples.antt")
+CHILD_FACTS = pathlib.Path("citytax/lemmas/Children.antt")
 PARKING = pathlib.Path("parking/src/lib.rt")
 PARKING_FACTS = pathlib.Path("parking/lemmas/Spaces.antt")
 TARGETS = ["//roomrates", "//citytax", "//parking"]
@@ -42,10 +43,17 @@ BUGS = [
     ("Claim that 2 January 2027 is a Friday", DAYS, "weekday 739983 ≡ 5", "weekday 739983 ≡ 4"),
     ("Claim that one-night stays always keep the rule", DAYS, "2 ≤ nights → KeepsSaturdayRule", "1 ≤ nights → KeepsSaturdayRule"),
     # Version 3: city tax.
-    ("City tax at 4.20 instead of 4.25", TAX, "425 * persons", "420 * persons"),
+    ("City tax at 4.20 instead of 4.25", TAX, "425 * persons as u32 * nights as u32", "420 * persons as u32 * nights as u32"),
     ("City tax charged for one night only", TAX, "425 * persons as u32 * nights as u32", "425 * persons as u32"),
     ("City tax charged per room, not per person", TAX, "425 * persons as u32 * nights as u32", "425 * nights as u32"),
     ("Claim that a couple pays 8.40 a night", TAX_FACTS, "city_tax 2 1 ≡ 850", "city_tax 2 1 ≡ 840"),
+    # Version 4: children and the city tax.
+    ("A child of exactly the age not counted", TAX, "if age >= from_age {", "if age > from_age {"),
+    ("Every child counted whatever the age", TAX, "if age >= from_age {", "if true {"),
+    ("The adults left out of the count", TAX, "adults as u32 + count", "count"),
+    ("Younger children counted, older ones not", TAX, "if age >= from_age {", "if age < from_age {"),
+    ("Claim that a child of 5 counts from age 10", CHILD_FACTS, "persons_from 10 2 (5 ∷ 14 ∷ []) ≡ 3", "persons_from 10 2 (5 ∷ 14 ∷ []) ≡ 4"),
+    ("Claim that a higher age counts more children", CHILD_FACTS, "children_from higher ages ≤ children_from lower ages", "children_from lower ages ≤ children_from higher ages"),
     # Version 3: parking.
     ("The fifth parking unit counted as real", PARKING, "{ listed_free - 1 }", "{ listed_free }"),
     ("Five cars allowed in a four-space garage", PARKING, "if real > 4 { 4 }", "if real > 5 { 5 }"),

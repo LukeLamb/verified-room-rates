@@ -206,3 +206,26 @@ night, 14001 where the contract demands 14000.
   the stated rules; the hotel decides the rules.
 - Anything about Forge in operation. The comparison reads two pure functions
   from Forge's source; nothing was installed in or changed in Forge.
+
+## 21 December 2026: version 4, children and the city tax
+
+- Two new functions in `citytax/`: `persons_from` counts the adults and the
+  children at or above a given age; `city_tax_from` prices the stay.
+- `persons_from` has a loop with a counter. Its invariant has two parts: the
+  count so far plus what is still to come equals the full count, and the
+  counter stays small enough not to overflow.
+- **The compiler found a real gap.** The first version of `city_tax_from`
+  was refused with two open goals, `overflow_mul-result`: nothing said how
+  large the person count could be, so `425 * persons * nights` might not fit.
+  A caller only sees a function's contract, never its body. The fix was to
+  state it: `persons_from` now also promises
+  `result ≤ adults + length child_ages`, and both functions require at most
+  50 children. This is the first `requires` in the repository.
+- Four general facts are proven by induction over the list of ages, each in
+  two lines, with `grind` closing the step case from the recursive call.
+- Six more planted bugs, 36 in total, all refused.
+
+### What this does not show
+
+- Which ages a hotel should use. They are inputs.
+- What to do when a child's age is unknown.
