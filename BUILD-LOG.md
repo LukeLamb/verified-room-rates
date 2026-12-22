@@ -229,3 +229,25 @@ night, 14001 where the contract demands 14000.
 
 - Which ages a hotel should use. They are inputs.
 - What to do when a child's age is unknown.
+
+## 22 December 2026: a command-line door to the parking rules
+
+- New binary `shadow/parking_shadow`: `free LISTED HOLDS OFFERS` prints the
+  free spaces, `offer FREE [FREE ...]` prints yes or no. It exists so that a
+  program in another language can ask the proven functions a question.
+- The deciding is done by the proven `parking::free_spaces` and
+  `parking::can_offer`. The argument reading and printing are in Rattle's
+  Rust dialect (`main.rs`): proven memory-safe, with no contract.
+- Result: a 161 KB static executable, about 0.3 ms per call from Python.
+- Checked from Python against the formula the hotel's system uses: 571
+  calls, no differences. Bad input prints `error` and exits with status 2.
+
+### Things that tripped us up
+
+- A crate name must be an identifier: `parking-shadow` was refused,
+  `parking_shadow` is fine.
+- Written as plain Rattle (`main.rt`), the argument handling was refused
+  with a page of open goals: every `args[i]` needs a proof that `i` is in
+  bounds, and the `while` loop needs an invariant. That is the right demand
+  for code that must not panic, and too much for glue code. The Rust dialect
+  (`main.rs`) checks bounds at run time instead and built at once.

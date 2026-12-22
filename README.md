@@ -115,8 +115,10 @@ log for how to run it.
 
 - The step from a calendar date to a day number is done outside Rattle and is
   trusted, not proven.
-- Only the functions named in the contract are proven. Nothing here runs
-  inside the hotel's live system yet. The demo program that prints the quotes
+- Only the functions named in the contract are proven. The small
+  `parking_shadow` program that lets other software call the parking rules
+  reads its arguments with unproven (memory-safe) code.
+- Nothing here runs inside the hotel's live system yet. The demo program that prints the quotes
   is ordinary unproven code around it.
 - This is a deliberately tiny program. That its proofs were found
   automatically says little about larger or less regular code.
